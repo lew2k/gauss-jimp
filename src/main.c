@@ -17,9 +17,15 @@ int main(int argc, char ** argv) {
 	printToScreen(b);
 
 	res = eliminate(A,b);
+	if (res == 1)
+		fprintf(stderr, "%s: ERROR: Macierz jest osobliwa", argv[0]);
 	x = createMatrix(b->r, 1);
 	if (x != NULL) {
 		res = backsubst(x,A,b);
+		if (res == 1)
+			fprintf(stderr, "%s: ERROR: Element na diagonali = 0 (blad dzielenia przez 0)", argv[0]);
+		if (res == 2)
+			fprintf(stderr, "%s: ERROR: Nieprawidlowy rozmiar macierzy", argv[0]);
 
 		printToScreen(x);
 	  freeMatrix(x);
