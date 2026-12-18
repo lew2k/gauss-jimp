@@ -1,3 +1,4 @@
+#include <math.h>
 #include "gauss.h"
 #include <math.h>
 
@@ -6,41 +7,36 @@
  * Zwraca 1 - macierz osobliwa - dzielenie przez 0
  */
 int eliminate(Matrix *mat, Matrix *b){
-    int pivot;
-    double tmp;
-    for(int i = 0; i < ((mat->r)-1);i++){
-		    // Szukanie Pivota
-        pivot = i;
-        for(int l = i+1; l < mat->r; l++) {
-            if (fabs(mat->data[l][i]) > fabs(mat->data[pivot][i]))
-            	pivot = l;
-        }   
-            // Zamiana wierszy
-		if (pivot != i) {
-			for(int m = 0; m < mat->c; m++){
-				tmp = mat->data[pivot][m];
-				mat->data[pivot][m] = mat->data[i][m];
-				mat->data[i][m] = tmp;
-			}     
-			tmp = b->data[pivot][0];
-        	b->data[pivot][0] = b->data[i][0];
-     		b->data[i][0] = tmp;  
+	for(int i = 0; i < ((mat->r)-1);i++){
+		int max_elem=i;
+		for(int k = i+1; k < mat->r;k++){
+			if(fabs(mat->data[k][i])>fabs(mat->data[max_elem][i])){
+				max_elem=k;
+			}
 		}
-			// Jeśli w kolumnie są same zera
-        if (mat->data[i][i]==0){
-            return 1;
-        }
-			// Mnożenie
-        for(int j = i+1; j < mat->r;j++){
-            double ilerazy=mat->data[j][i]/mat->data[i][i];
-            for(int k = i; k < mat->c;k++){
-                mat->data[j][k]-=ilerazy*mat->data[i][k];
-            }
-            b->data[j][0]-=ilerazy*b->data[i][0];
-        }
-    }
-		// Jeśli ostatni wiersz ma same zera
-	if (mat->data[mat->r - 1][mat->r - 1] == 0)
+		if(max_elem!=i){
+			for(int m = 0; m < mat->c;m++){
+				double temp=mat->data[i][m];
+				mat->data[i][m]=mat->data[max_elem][m];
+				mat->data[max_elem][m]=temp;
+			}
+			double temp=b->data[max_elem][0];
+			b->data[max_elem][0]=b->data[i][0];
+			b->data[i][0]=temp;
+		}
+		if(mat->data[i][i]==0){
+			return 1;
+		}
+		for(int j = i+1; j < mat->r;j++){
+			double ilerazy=mat->data[j][i]/mat->data[i][i];
+			for(int k = i; k < mat->r;k++){
+				mat->data[j][k]-=ilerazy*mat->data[i][k];
+			}
+			b->data[j][0]-=ilerazy*b->data[i][0];
+		}
+	}
+	if (mat->data[mat->r-1][mat->r-1] == 0){
 		return 1;
-    return 0;
+	}
+	return 0;
 }
